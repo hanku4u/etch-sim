@@ -19,9 +19,9 @@ env/
 *.swp
 *.swo
 
-# Simulator output data
-output/
-test_output/
+# Simulator output data (anchored to repo root only)
+/output/
+/test_output/
 *.parquet
 
 # OS
