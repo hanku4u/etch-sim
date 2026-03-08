@@ -1,0 +1,96 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: clickhouse
+    ports:
+      - "8123:8123"
+      - "9001:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    environment:
+      - CLICKHOUSE_DB=default
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    networks:
+      default:
+      pangolin:
+        ipv4_address: 172.18.0.104
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    environment:
+      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_SERVER_ROOT_URL=https://grafana.cip-ninjas.com
+    depends_on:
+      - clickhouse
+    networks:
+      default:
+      pangolin:
+        ipv4_address: 172.18.0.103
+    restart: unless-stopped
+
+  etch-sim:
+    build:
+      context: ./etch-sim
+      dockerfile: Dockerfile
+    container_name: etch-sim
+    command: >
+      etch-sim recipes/oxide_etch.yaml
+      --continuous
+      --tools 2
+      --time-scale 50
+      --output-dir /data/parquet
+      --format parquet
+      --excursion-rate 0.08
+    volumes:
+      - parquet_data:/data/parquet
+    depends_on:
+      - clickhouse
+    restart: unless-stopped
+
+  ingestor:
+    build:
+      context: ./etch-sim
+      dockerfile: Dockerfile
+    container_name: ingestor
+    command: python scripts/ingestor.py
+    environment:
+      - PARQUET_DIR=/data/parquet
+      - CLICKHOUSE_HOST=clickhouse
+      - CLICKHOUSE_PORT=8123
+      - CLICKHOUSE_USER=default
+      - CLICKHOUSE_PASSWORD=clickhouse
+      - CLICKHOUSE_DATABASE=default
+      - POLL_INTERVAL_S=3
+      - FILE_STABLE_S=2
+    volumes:
+      - parquet_data:/data/parquet
+    depends_on:
+      - clickhouse
+      - etch-sim
+    restart: unless-stopped
+
+volumes:
+  clickhouse_data:
+  grafana_data:
+  parquet_data:
+
+networks:
+  default:
+  pangolin:
+    external: true
