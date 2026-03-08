@@ -1,0 +1,77 @@
+name: "Oxide Etch - Standard"
+description: "SiO2 etch on silicon substrate using CF4/CHF3/Ar chemistry"
+wafer_type: "silicon"
+target_etch_depth_nm: 500.0
+
+steps:
+  - phase: pump_down
+    duration_s: 45.0
+    duration_tolerance_s: 5.0
+    pressure_setpoint_mtorr: 2.0
+    chuck_temp_c: 25.0
+
+  - phase: gas_stabilization
+    duration_s: 15.0
+    duration_tolerance_s: 2.0
+    pressure_setpoint_mtorr: 50.0
+    gas_flows:
+      cf4: 80.0
+      chf3: 40.0
+      ar: 100.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 2000.0
+    chuck_temp_c: 25.0
+
+  - phase: plasma_ignition
+    duration_s: 3.0
+    pressure_setpoint_mtorr: 50.0
+    gas_flows:
+      cf4: 80.0
+      chf3: 40.0
+      ar: 100.0
+    rf_settings:
+      source_power_w: 800.0
+      bias_power_w: 200.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 2000.0
+    chuck_temp_c: 25.0
+
+  - phase: main_etch
+    duration_s: 120.0
+    duration_tolerance_s: 10.0
+    pressure_setpoint_mtorr: 50.0
+    gas_flows:
+      cf4: 80.0
+      chf3: 40.0
+      ar: 100.0
+    rf_settings:
+      source_power_w: 800.0
+      bias_power_w: 200.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 2000.0
+    chuck_temp_c: 25.0
+    endpoint_detection: true
+
+  - phase: over_etch
+    duration_s: 20.0
+    pressure_setpoint_mtorr: 50.0
+    gas_flows:
+      cf4: 60.0
+      chf3: 30.0
+      ar: 120.0
+    rf_settings:
+      source_power_w: 600.0
+      bias_power_w: 150.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 2000.0
+    chuck_temp_c: 25.0
+
+  - phase: pump_purge
+    duration_s: 15.0
+    pressure_setpoint_mtorr: 2.0
+    chuck_temp_c: 25.0
+
+  - phase: vent
+    duration_s: 20.0
+    pressure_setpoint_mtorr: 760000.0
+    chuck_temp_c: 25.0

@@ -1,0 +1,77 @@
+name: "Polysilicon Etch - Standard"
+description: "Polysilicon etch using CF4/O2/Cl2 chemistry, high selectivity to oxide"
+wafer_type: "silicon"
+target_etch_depth_nm: 300.0
+
+steps:
+  - phase: pump_down
+    duration_s: 45.0
+    duration_tolerance_s: 5.0
+    pressure_setpoint_mtorr: 2.0
+    chuck_temp_c: 30.0
+
+  - phase: gas_stabilization
+    duration_s: 15.0
+    duration_tolerance_s: 2.0
+    pressure_setpoint_mtorr: 40.0
+    gas_flows:
+      cf4: 50.0
+      o2: 20.0
+      ar: 60.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 1500.0
+    chuck_temp_c: 30.0
+
+  - phase: plasma_ignition
+    duration_s: 3.0
+    pressure_setpoint_mtorr: 40.0
+    gas_flows:
+      cf4: 50.0
+      o2: 20.0
+      ar: 60.0
+    rf_settings:
+      source_power_w: 500.0
+      bias_power_w: 150.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 1500.0
+    chuck_temp_c: 30.0
+
+  - phase: main_etch
+    duration_s: 60.0
+    duration_tolerance_s: 5.0
+    pressure_setpoint_mtorr: 40.0
+    gas_flows:
+      cf4: 50.0
+      o2: 20.0
+      ar: 60.0
+    rf_settings:
+      source_power_w: 500.0
+      bias_power_w: 150.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 1500.0
+    chuck_temp_c: 30.0
+    endpoint_detection: true
+
+  - phase: over_etch
+    duration_s: 10.0
+    pressure_setpoint_mtorr: 40.0
+    gas_flows:
+      cf4: 40.0
+      o2: 15.0
+      ar: 80.0
+    rf_settings:
+      source_power_w: 400.0
+      bias_power_w: 120.0
+    he_backside_pressure_torr: 8.0
+    esc_voltage_v: 1500.0
+    chuck_temp_c: 30.0
+
+  - phase: pump_purge
+    duration_s: 15.0
+    pressure_setpoint_mtorr: 2.0
+    chuck_temp_c: 30.0
+
+  - phase: vent
+    duration_s: 20.0
+    pressure_setpoint_mtorr: 760000.0
+    chuck_temp_c: 30.0
